@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormAI — Intelligent Fitness Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- AMBIENT BACKGROUND -->
+<div class="ambient">
+  <div class="ambient-orb orb1"></div>
+  <div class="ambient-orb orb2"></div>
+  <div class="ambient-orb orb3"></div>
+  <div class="scanlines"></div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#00ff88" stroke-width="1.5"/>
+        <path d="M8 14 L11 11 L14 17 L17 9 L20 14" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <span class="logo-text">FORM<span class="logo-accent">AI</span></span>
+  </div>
+  <div class="header-status">
+    <div class="status-dot" id="connectionDot"></div>
+    <span class="status-text" id="connectionText">Connecting...</span>
+  </div>
+  <div class="header-right">
+    <div class="session-timer" id="sessionTimer">00:00</div>
+    <button class="btn-ghost" id="resetBtn" title="Reset Session">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 1 1.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 12V8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<main class="main">
+
+  <!-- LEFT PANEL: EXERCISE SELECTOR + STATS -->
+  <aside class="panel-left">
+
+    <!-- Exercise Selector -->
+    <div class="panel-section">
+      <p class="panel-label">EXERCISE</p>
+      <div class="exercise-grid" id="exerciseGrid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="panel-section">
+      <p class="panel-label">SESSION STATS</p>
+      <div class="stats-grid">
+        <div class="stat-card stat-reps">
+          <div class="stat-value" id="repCount">0</div>
+          <div class="stat-label">REPS</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="repBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card stat-cal">
+          <div class="stat-value" id="calCount">0.0</div>
+          <div class="stat-label">CAL</div>
+        </div>
+        <div class="stat-card stat-form">
+          <div class="stat-value" id="formScore">—</div>
+          <div class="stat-label">FORM</div>
+        </div>
+        <div class="stat-card stat-stage">
+          <div class="stat-value" id="stageDisplay">—</div>
+          <div class="stat-label">PHASE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Bests -->
+    <div class="panel-section">
+      <p class="panel-label">PERSONAL BESTS</p>
+      <div class="pb-list" id="pbList">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- Angle Gauge -->
+    <div class="panel-section">
+      <p class="panel-label">JOINT ANGLE</p>
+      <div class="angle-display">
+        <canvas id="angleGauge" width="180" height="100"></canvas>
+        <div class="angle-value" id="angleValue">0°</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CENTER: VIDEO FEED -->
+  <section class="panel-center">
+
+    <!-- Camera View -->
+    <div class="camera-wrapper">
+      <div class="camera-corners">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+      </div>
+
+      <!-- Video + overlay canvas -->
+      <video id="videoFeed" autoplay muted playsinline></video>
+      <canvas id="poseCanvas"></canvas>
+
+      <!-- No camera overlay -->
+      <div class="no-camera" id="noCameraMsg">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style="opacity:.4"><rect x="4" y="12" width="40" height="28" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="26" r="8" stroke="currentColor" stroke-width="2"/><path d="M16 12V10a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2"/></svg>
+        <p>Camera access required</p>
+        <button class="btn-primary" id="startCameraBtn">Enable Camera</button>
+      </div>
+
+      <!-- Stage indicator overlay -->
+      <div class="stage-indicator" id="stageIndicator">
+        <div class="stage-pill" id="stagePill">UP</div>
+      </div>
+
+      <!-- Rep flash -->
+      <div class="rep-flash" id="repFlash">+1</div>
+
+      <!-- Recording badge -->
+      <div class="rec-badge" id="recBadge" style="display:none">
+        <span class="rec-dot"></span> LIVE
+      </div>
+    </div>
+
+    <!-- Form meter bar -->
+    <div class="form-meter-bar">
+      <div class="form-meter-label">FORM QUALITY</div>
+      <div class="form-meter-track">
+        <div class="form-meter-fill" id="formMeterFill" style="width:0%"></div>
+        <div class="form-meter-glow" id="formMeterGlow" style="left:0%"></div>
+      </div>
+      <div class="form-meter-pct" id="formMeterPct">—</div>
+    </div>
+
+  </section>
+
+  <!-- RIGHT PANEL: FEEDBACK + SKELETON -->
+  <aside class="panel-right">
+
+    <!-- Real-time Feedback -->
+    <div class="panel-section">
+      <p class="panel-label">COACHING FEED</p>
+      <div class="feedback-list" id="feedbackList">
+        <div class="feedback-item info">
+          <div class="fb-icon">ℹ</div>
+          <div class="fb-text">
+            <strong>Welcome to FormAI</strong>
+            <span>Enable camera and start your workout</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pose Skeleton View -->
+    <div class="panel-section">
+      <p class="panel-label">POSE SKELETON</p>
+      <div class="skeleton-view">
+        <canvas id="skeletonCanvas" width="200" height="280"></canvas>
+        <div class="skeleton-overlay-text" id="skelDetected">No pose detected</div>
+      </div>
+    </div>
+
+    <!-- Exercise Info -->
+    <div class="panel-section" id="exerciseInfoBox">
+      <p class="panel-label">MUSCLES TARGETED</p>
+      <div class="muscle-tags" id="muscleTags">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- Rep History Graph -->
+    <div class="panel-section">
+      <p class="panel-label">ANGLE TRACE</p>
+      <canvas id="angleTrace" width="240" height="80"></canvas>
+    </div>
+
+  </aside>
+
+</main>
+
+<!-- REP COMPLETE MODAL (brief) -->
+<div class="rep-modal" id="repModal">
+  <div class="rep-modal-inner">
+    <div class="rep-number" id="repModalNum">1</div>
+    <div class="rep-modal-label">REP COMPLETE</div>
+  </div>
+</div>
+
+<script src="/static/js/pose_renderer.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
