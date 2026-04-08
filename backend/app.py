@@ -3,6 +3,7 @@ AI Fitness Trainer - Backend Server
 Uses MediaPipe for real-time pose estimation + UCI HAR Dataset for activity recognition
 """
 
+import os
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -14,7 +15,10 @@ from flask_cors import CORS
 from collections import deque
 from dataset_handler import har_handler, init_dataset, ACTIVITY_LABELS, ACTIVITY_TO_EXERCISE
 
-app = Flask(__name__, template_folder='../frontend', static_folder='../frontend/static')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, '..', 'frontend')
+
+app = Flask(__name__, template_folder=FRONTEND_DIR, static_folder=os.path.join(FRONTEND_DIR, 'static'))
 app.config['SECRET_KEY'] = 'fitness_ai_secret'
 CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading', logger=False, engineio_logger=False)
@@ -231,4 +235,6 @@ if __name__=='__main__':
     print("🏋️  AI Fitness Trainer starting on http://localhost:5000")
     print("📊  Loading UCI HAR Dataset in background...")
     init_dataset()
-    socketio.run(app, debug=False, host='0.0.0.0', port=5000, use_reloader=False)
+    socketio.run(app, debug=False, host='::', port=5000, use_reloader=False)
+    print("FRONTEND_DIR:", FRONTEND_DIR)
+    print("index exists:", os.path.exists(os.path.join(FRONTEND_DIR, "index.html")))
