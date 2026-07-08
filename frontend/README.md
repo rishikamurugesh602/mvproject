@@ -1,4 +1,4 @@
-# 🏋️ FormAI — AI-Powered Interactive Fitness Trainer
+#  FormAI — AI-Powered Interactive Fitness Trainer
 
 > **Real-time pose estimation, rep counting, and form correction using MediaPipe + OpenCV**
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 🎯 Project Overview
+##  Project Overview
 
 FormAI is a machine vision fitness coaching application that uses your webcam to:
 - **Detect body pose** in real time using Google MediaPipe's 33-landmark model
@@ -17,7 +17,7 @@ FormAI is a machine vision fitness coaching application that uses your webcam to
 
 ---
 
-## 🏗️ Project Structure
+##  Project Structure
 
 ```
 fitness_trainer/
@@ -89,31 +89,31 @@ Webcam Frame (640×360)
 
 ---
 
-## 📊 Form Correction Features
+##  Form Correction Features
 
 Each exercise has specific biomechanical checks:
 
 ### Squat
-- ✅ Knee tracking over toes (not caving inward)
-- ✅ Back angle (forward lean detection)
-- ✅ Squat depth feedback (parallel threshold)
+-  Knee tracking over toes (not caving inward)
+- Back angle (forward lean detection)
+- Squat depth feedback (parallel threshold)
 
 ### Push-Up
-- ✅ Body alignment (hip sag / pike detection)
-- ✅ Elbow flare angle
-- ✅ Range of motion check
+-  Body alignment (hip sag / pike detection)
+- Elbow flare angle
+- Range of motion check
 
 ### Bicep Curl
-- ✅ Elbow stability (no swinging)
-- ✅ Full contraction detection at peak
+- Elbow stability (no swinging)
+- Full contraction detection at peak
 
 ### Shoulder Press
-- ✅ Full overhead extension check
-- ✅ Wrist-elbow-shoulder alignment
+- Full overhead extension check
+- Wrist-elbow-shoulder alignment
 
 ---
 
-## 🖥️ UI Features
+##  UI Features
 
 - **Live Video Feed** with pose skeleton overlay (color-coded by form quality)
 - **Form Quality Meter** — sliding bar with gradient (red → amber → green)
@@ -128,7 +128,7 @@ Each exercise has specific biomechanical checks:
 
 ---
 
-## ⚙️ Installation
+## Installation
 
 ### Prerequisites
 - Python 3.9+
@@ -178,7 +178,7 @@ Open **http://localhost:5000** in your browser, allow camera access, and start t
 
 ---
 
-## 📡 WebSocket Events
+## WebSocket Events
 
 | Event | Direction | Payload |
 |---|---|---|
@@ -190,7 +190,7 @@ Open **http://localhost:5000** in your browser, allow camera access, and start t
 
 ---
 
-## 📈 Calorie Estimation
+## Calorie Estimation
 
 Calories per rep (approximate MET-based values):
 
@@ -205,7 +205,7 @@ Calories per rep (approximate MET-based values):
 
 ---
 
-## 🎓 Academic Context
+## Academic Context
 
 This project demonstrates:
 1. **Real-time machine vision** pipeline (capture → process → render < 100ms)
