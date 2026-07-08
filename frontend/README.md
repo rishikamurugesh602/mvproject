@@ -2,9 +2,8 @@
 
 > **Real-time pose estimation, rep counting, and form correction using MediaPipe + OpenCV**
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue) ![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.9-green) ![Flask](https://img.shields.io/badge/Flask-3.0-orange) ![OpenCV](https://img.shields.io/badge/OpenCV-4.9-red)
 
----
+
 
 ##  Project Overview
 
@@ -41,7 +40,7 @@ fitness_trainer/
 
 ---
 
-## 🧠 Machine Vision Pipeline
+## Machine Vision Pipeline
 
 ```
 Webcam Frame (640×360)
